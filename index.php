@@ -3,14 +3,26 @@
 use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
+define('OMNIBALANCE_DEPLOYMENT_MODE', 'mode_b');
+define('OMNIBALANCE_PUBLIC_PATH', __DIR__);
 
 // Check if application is in maintenance mode...
 if (file_exists($maintenance = __DIR__.'/storage/framework/maintenance.php')) {
     require $maintenance;
 }
 
-// Register the Composer autoloader...
+// PHP 8.4 emits compile-time deprecation notices AND warnings (implicitly-nullable
+// params, plus "resource"/"integer" type-hint warnings) for the thecodingmachine/safe
+// library — a transitive dependency of the web-push/VAPID stack (minishlink/web-push)
+// whose hundreds of generated function files are eagerly loaded by Composer's "files"
+// autoloader on every request, flooding the PHP error log. They are harmless library
+// signature notices, not application errors. Silence reporting ONLY while the
+// autoloader compiles those files, then restore the previous level. (Laravel sets its
+// own level during boot, and app deprecations route to the null channel.)
+$previousErrorReporting = error_reporting();
+error_reporting(0);
 require __DIR__.'/vendor/autoload.php';
+error_reporting($previousErrorReporting);
 
 // ─── Installer bootstrap: ensure APP_KEY exists before Laravel boots ──────────
 // Laravel's session/cookie middleware requires APP_KEY on the very first request.

@@ -20,6 +20,8 @@ class ActivityController extends Controller
             'icon' => 'nullable|string|max:10',
             'name' => 'required|string|max:255',
             'default_duration' => 'required|integer|min:1',
+            'target_per_week' => 'nullable|integer|min:1|max:21',
+            'met' => 'nullable|numeric|min:0.5|max:25',
         ]);
 
         Auth::user()->activities()->create($validated);
@@ -35,6 +37,8 @@ class ActivityController extends Controller
             'icon' => 'nullable|string|max:10',
             'name' => 'required|string|max:255',
             'default_duration' => 'required|integer|min:1',
+            'target_per_week' => 'nullable|integer|min:1|max:21',
+            'met' => 'nullable|numeric|min:0.5|max:25',
         ]);
 
         $activity->update($validated);

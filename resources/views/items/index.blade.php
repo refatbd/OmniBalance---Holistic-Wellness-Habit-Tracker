@@ -169,6 +169,12 @@
                 <p class="text-[10px] text-gray-500 mt-1">Receive a notification when your stock drops below this number.</p>
             </div>
 
+            <div>
+                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Daily Reminder Time (optional)</label>
+                <input type="time" name="reminder_time" class="w-full px-3 py-2 border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary focus:outline-none">
+                <p class="text-[10px] text-gray-500 mt-1">Get a push reminder at this time (e.g. for medication) if you haven't logged it yet that day. Requires notifications enabled.</p>
+            </div>
+
             <button type="submit" class="w-full bg-primary hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition-colors mt-4 shrink-0">
                 {{ __('messages.save_item') }}
             </button>
@@ -176,7 +182,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce }}">
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     

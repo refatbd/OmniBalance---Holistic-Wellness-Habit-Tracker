@@ -10,11 +10,11 @@ class DailyMetric extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'date', 'is_fasting', 'sleep_hours', 'mood', 'notes'
+        'user_id', 'date', 'is_fasting', 'sleep_hours', 'bed_time', 'wake_time', 'sleep_quality', 'mood', 'notes'
     ];
 
     protected $casts = [
-        'date' => 'date',
+        'date' => 'date:Y-m-d',
         'is_fasting' => 'boolean',
         'sleep_hours' => 'decimal:1',
     ];

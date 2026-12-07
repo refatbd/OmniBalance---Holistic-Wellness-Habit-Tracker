@@ -14,7 +14,7 @@ class ConsumptionLog extends Model
     ];
 
     protected $casts = [
-        'consumed_date' => 'date'
+        'consumed_date' => 'date:Y-m-d'
     ];
 
     public function user()

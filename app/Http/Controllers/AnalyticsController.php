@@ -8,13 +8,14 @@ use App\Models\WeightLog;
 use App\Models\PrayerLog;      // Added for Habit Tracker
 use App\Models\ExerciseLog;    // Added for Habit Tracker
 use App\Models\DailyMetric;    // Added for Habit Tracker
+use App\Models\MealLog;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf; // Added for PDF Generation
 
 class AnalyticsController extends Controller
 {
-    public function index()
+    public function index(\App\Services\InsightService $insightService)
     {
         $userId = Auth::id();
         $userTimezone = Auth::user()->timezone ?? config('app.timezone');
@@ -22,23 +23,23 @@ class AnalyticsController extends Controller
         $totalItemsTracked = ConsumptionLog::where('user_id', $userId)->count();
         $uniqueDaysTracked = ConsumptionLog::where('user_id', $userId)->distinct('consumed_date')->count('consumed_date');
         
-        // Streak calculation (same as before)
+        // Streak calculation — fetch the distinct logged dates once and walk
+        // them in memory rather than firing one EXISTS query per day.
+        $loggedDates = ConsumptionLog::where('user_id', $userId)
+            ->distinct()
+            ->pluck('consumed_date')
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->flip();
+
         $streak = 0;
-        $date = Carbon::today($userTimezone);
-        while (true) {
-            $hasLog = ConsumptionLog::where('user_id', $userId)->whereDate('consumed_date', $date->toDateString())->exists();
-            if ($hasLog) {
-                $streak++; $date->subDay();
-            } else {
-                if ($date->isToday($userTimezone)) {
-                    $date->subDay();
-                    if (ConsumptionLog::where('user_id', $userId)->whereDate('consumed_date', $date->toDateString())->exists()) {
-                        $streak++; $date->subDay();
-                        continue;
-                    }
-                }
-                break; 
-            }
+        $cursor = Carbon::today($userTimezone);
+        // Today not being logged yet doesn't break a streak running up to yesterday.
+        if (!$loggedDates->has($cursor->toDateString())) {
+            $cursor->subDay();
+        }
+        while ($loggedDates->has($cursor->toDateString())) {
+            $streak++;
+            $cursor->subDay();
         }
 
         // --- Calendar Data (Current Month) ---
@@ -87,10 +88,35 @@ class AnalyticsController extends Controller
             $totalPrayersOffered += ($pLog->fajr + $pLog->dhuhr + $pLog->asr + $pLog->maghrib + $pLog->isha + $pLog->tahajjud);
         }
 
+        // --- NEW: Insights + chart datasets ---
+        $derived = $insightService->forUser(Auth::user());
+        $insights = $derived['insights'];
+        $charts = $derived['charts'];
+
+        // --- NEW: This week's habit (activity) progress vs target_per_week ---
+        $weekStart = Carbon::today($userTimezone)->startOfWeek();
+        $exerciseThisWeek = ExerciseLog::where('user_id', $userId)
+            ->where('date', '>=', $weekStart->toDateString())
+            ->get();
+
+        $habitProgress = Auth::user()->activities()
+            ->whereNotNull('target_per_week')
+            ->get()
+            ->map(function ($activity) use ($exerciseThisWeek) {
+                $done = $exerciseThisWeek->where('exercise_name', $activity->name)->count();
+                return [
+                    'name'   => $activity->name,
+                    'icon'   => $activity->icon,
+                    'done'   => $done,
+                    'target' => $activity->target_per_week,
+                ];
+            });
+
         return view('user.analytics', compact(
-            'totalItemsTracked', 'uniqueDaysTracked', 'streak', 
+            'totalItemsTracked', 'uniqueDaysTracked', 'streak',
             'calendarData', 'weightLogs', 'startOfMonth', 'endOfMonth',
-            'totalExerciseMinutes', 'totalPrayersOffered'
+            'totalExerciseMinutes', 'totalPrayersOffered',
+            'insights', 'charts', 'habitProgress'
         ));
     }
 
@@ -101,6 +127,13 @@ class AnalyticsController extends Controller
         $logs = ConsumptionLog::with('item')
             ->where('user_id', $userId)
             ->orderBy('consumed_date', 'desc')
+            ->limit(25000)
+            ->get();
+
+        $mealLogs = MealLog::where('user_id', $userId)
+            ->orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
+            ->limit(25000)
             ->get();
 
         $csvFileName = 'nutrition_export_' . date('Y-m-d') . '.csv';
@@ -112,22 +145,64 @@ class AnalyticsController extends Controller
             "Expires"             => "0"
         ];
 
-        // Wrap the CSV generation inside the callback
-        $callback = function() use ($logs) {
-            $handle = fopen('php://output', 'w');
-            // Add UTF-8 BOM for proper Excel viewing of Bengali characters
-            fputs($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($handle, ['Date', 'Item Name', 'Category', 'Quantity', 'Calories', 'Protein (g)']);
-
-            foreach ($logs as $log) {
-                fputcsv($handle, [
-                    $log->consumed_date ? $log->consumed_date->format('Y-m-d') : 'N/A',
+        $rows = [];
+        foreach ($logs as $log) {
+            $dateStr = $log->consumed_date ? $log->consumed_date->format('Y-m-d') : 'N/A';
+            $rows[] = [
+                'sort' => $dateStr,
+                'cols' => [
+                    $dateStr,
                     $log->item ? $log->item->name : 'N/A',
                     $log->item ? $log->item->category : 'N/A',
                     $log->quantity,
                     $log->item ? $log->item->calories : 0,
-                    $log->item ? $log->item->protein : 0
-                ]);
+                    $log->item ? $log->item->protein : 0,
+                    'Routine',
+                    '',
+                    '',
+                ],
+            ];
+        }
+
+        foreach ($mealLogs as $meal) {
+            $dateStr = $meal->date ? $meal->date->format('Y-m-d') : 'N/A';
+            $rows[] = [
+                'sort' => $dateStr,
+                'cols' => [
+                    $dateStr,
+                    $meal->food_name,
+                    'Meal',
+                    $meal->quantity,
+                    $meal->calories ?? 0,
+                    $meal->protein ?? 0,
+                    'Meal',
+                    $meal->meal_slot,
+                    $meal->portion ?? '',
+                ],
+            ];
+        }
+
+        usort($rows, fn ($a, $b) => strcmp($b['sort'], $a['sort']));
+
+        $sanitizeCell = static function (mixed $cell): mixed {
+            if (! is_string($cell) || $cell === '') {
+                return $cell;
+            }
+            if (preg_match('/^[=+\-@\t\r]/', $cell) === 1) {
+                return "'" . $cell;
+            }
+            return $cell;
+        };
+
+        // Wrap the CSV generation inside the callback
+        $callback = function() use ($rows, $sanitizeCell) {
+            $handle = fopen('php://output', 'w');
+            // Add UTF-8 BOM for proper Excel viewing of Bengali characters
+            fputs($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($handle, ['Date', 'Item Name', 'Category', 'Quantity', 'Calories', 'Protein (g)', 'Source', 'Meal Slot', 'Portion']);
+
+            foreach ($rows as $row) {
+                fputcsv($handle, array_map($sanitizeCell, $row['cols']));
             }
             fclose($handle);
         };
@@ -170,12 +245,18 @@ class AnalyticsController extends Controller
             ->orderBy('date', 'asc')
             ->get();
 
+        $mealLogs = MealLog::where('user_id', $userId)
+            ->whereBetween('date', [$startOfMonth->toDateString(), $endOfMonth->toDateString()])
+            ->orderBy('date', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+
         $user = Auth::user();
 
         // Load the view and pass all the data
         $pdf = Pdf::loadView('exports.monthly_report', compact(
             'logs', 'weightLogs', 'startOfMonth', 'endOfMonth', 'user',
-            'prayerLogs', 'exerciseLogs', 'dailyMetrics'
+            'prayerLogs', 'exerciseLogs', 'dailyMetrics', 'mealLogs'
         ));
         
         $fileName = 'nutrition_report_' . $startOfMonth->format('M_Y') . '.pdf';

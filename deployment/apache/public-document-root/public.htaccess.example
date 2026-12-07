@@ -1,0 +1,65 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+    Options -Indexes
+
+    RewriteEngine On
+
+    # Force HTTPS (respect reverse proxy / Cloudflare SSL termination)
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Block HTTP TRACE
+    RewriteCond %{REQUEST_METHOD} ^TRACE
+    RewriteRule .* - [F,L]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always unset X-Powered-By
+    Header always unset Server
+
+    SetEnvIfNoCase Request_URI "^/(admin|install|login|register|forgot-password|reset-password|email/verify|logout|dashboard|profile|items|foods|activities|analytics|goals|journal|toggle-log|toggle-water|toggle-prayer|log-weight|log-exercise|log-meal|delete-meal|update-metrics|push-subscriptions|pwa/resume|cron/run|secret-admin-portal)(/|$)" DYNAMIC_NOCACHE=1
+    SetEnvIfNoCase Request_Method "^(POST|PUT|PATCH|DELETE)$" DYNAMIC_NOCACHE=1
+
+    Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0, private" env=DYNAMIC_NOCACHE
+    Header always set CDN-Cache-Control "no-store" env=DYNAMIC_NOCACHE
+    Header always set Cloudflare-CDN-Cache-Control "no-store" env=DYNAMIC_NOCACHE
+    Header always set Surrogate-Control "no-store" env=DYNAMIC_NOCACHE
+    Header always set Pragma "no-cache" env=DYNAMIC_NOCACHE
+    Header always set Expires "0" env=DYNAMIC_NOCACHE
+
+    <FilesMatch "\.(?:css|js|mjs|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "^(sw\.js|manifest\.json)$">
+        Header always set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+        Header always set CDN-Cache-Control "no-store"
+        Header always set Cloudflare-CDN-Cache-Control "no-store"
+        Header always set Pragma "no-cache"
+        Header always set Expires "0"
+    </FilesMatch>
+</IfModule>

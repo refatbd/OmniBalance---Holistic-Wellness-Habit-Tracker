@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class StockController extends Controller
 {
@@ -12,26 +13,28 @@ class StockController extends Controller
     {
         $request->validate([
             'stock_adjustment' => 'required|integer|min:1',
-            'action' => 'required|in:add,subtract,set' // Added 'subtract'
+            'action' => 'required|in:add,subtract,set',
         ]);
 
-        $item = Item::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        $adjustment = (int) $request->input('stock_adjustment');
+        $action = (string) $request->input('action');
 
-        // Handle Add, Subtract, or Set actions
-        if ($request->action === 'add') {
-            $item->stock += $request->stock_adjustment;
-        } elseif ($request->action === 'subtract') {
-            $item->stock -= $request->stock_adjustment;
-        } else {
-            $item->stock = $request->stock_adjustment;
-        }
+        DB::transaction(function () use ($id, $adjustment, $action) {
+            $item = Item::where('id', $id)
+                ->where('user_id', Auth::id())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        // Prevent negative stock
-        if ($item->stock < 0) {
-            $item->stock = 0;
-        }
+            if ($action === 'add') {
+                $item->stock += $adjustment;
+            } elseif ($action === 'subtract') {
+                $item->stock = max(0, $item->stock - $adjustment);
+            } else {
+                $item->stock = max(0, $adjustment);
+            }
 
-        $item->save();
+            $item->save();
+        }, 3);
 
         return redirect()->route('items.index')->with('success', 'Stock updated successfully!');
     }

@@ -23,9 +23,9 @@ class CheckInstallation
             return redirect()->route('installer.index');
         }
 
-        // If already installed and trying to access installer, redirect to dashboard
+        // If already installed and trying to access installer, strictly return 404 Not Found
         if ($isInstalled && $isInstallerRoute) {
-            return redirect()->route('dashboard');
+            abort(404);
         }
 
         return $next($request);

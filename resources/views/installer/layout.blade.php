@@ -22,5 +22,6 @@
         </div>
     </div>
 
+    <x-modern-select-assets />
 </body>
 </html>

@@ -65,4 +65,37 @@ return [
     'good' => 'Good',
     'okay' => 'Okay',
     'bad' => 'Bad',
+
+    // Goals, Journal & Insights
+    'goals' => 'Goals',
+    'goals_targets' => 'Goals & Targets',
+    'journal' => 'Journal',
+    'insights' => 'Insights',
+    'todays_goals' => "Today's Goals",
+    'sleep_details' => 'Sleep Details',
+
+    // 5-Slot Meal & Snack Tracker
+    'daily_meals' => 'Daily Meals & Snacks',
+    'saved_foods' => 'Saved Foods',
+    'saved_foods_sub' => 'Quick-select regular meals & snacks',
+    'slot_breakfast' => 'Breakfast',
+    'slot_mid_morning' => '11–12 Snack',
+    'slot_lunch' => 'Lunch',
+    'slot_evening_snack' => 'Evening Snack',
+    'slot_dinner' => 'Dinner',
+    'quick_food_placeholder' => 'Quick add (e.g. Singara, Biryani)',
+    'portion_placeholder' => 'Portion (opt)',
+    'calories_placeholder' => 'kcal (opt)',
+    'save_for_later' => 'Save to regular foods',
+    'all_today' => 'All Today',
+    'no_meals_slot' => 'Nothing logged in this slot yet.',
+    'food_added' => 'Saved food added successfully!',
+    'food_updated' => 'Saved food updated successfully!',
+    'food_removed' => 'Saved food removed successfully!',
+
+    // OneID & Security
+    'disposable_email_blocked' => 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
+    'link_mobile_title' => 'Link Your Mobile Number',
+    'link_mobile_subtitle' => 'To protect your account and receive alerts, a mobile phone number is required before entering your dashboard.',
+    'verify_and_continue' => 'Save & Continue to Dashboard',
 ];

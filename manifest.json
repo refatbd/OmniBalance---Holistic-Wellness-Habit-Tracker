@@ -1,7 +1,7 @@
 {
     "name": "OmniBalance",
     "short_name": "OmniBalance",
-    "start_url": "/?pwa=true",
+    "start_url": "/dashboard",
     "display": "standalone",
     "background_color": "#ffffff",
     "theme_color": "#10b981",

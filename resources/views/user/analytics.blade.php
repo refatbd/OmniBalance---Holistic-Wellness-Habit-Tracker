@@ -41,6 +41,65 @@
         </div>
     </div>
 
+    {{-- ===== Personalised Insights ===== --}}
+    @if(!empty($insights))
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+        <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100 mb-4">💡 {{ __('messages.insights') }}</h3>
+        <div class="space-y-2">
+            @foreach($insights as $insight)
+                @php
+                    $tone = [
+                        'positive' => 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200',
+                        'warning'  => 'bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800 text-amber-800 dark:text-amber-200',
+                        'neutral'  => 'bg-gray-50 dark:bg-gray-700/40 border-gray-100 dark:border-gray-700 text-gray-700 dark:text-gray-200',
+                    ][$insight['type']] ?? 'bg-gray-50 dark:bg-gray-700/40 border-gray-100 dark:border-gray-700 text-gray-700 dark:text-gray-200';
+                @endphp
+                <div class="flex items-start gap-2 p-3 rounded-xl border text-sm {{ $tone }}">
+                    <span class="text-base leading-none">{{ $insight['icon'] }}</span>
+                    <span>{{ $insight['text'] }}</span>
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
+    {{-- ===== Weekly Habit Progress ===== --}}
+    @if($habitProgress->isNotEmpty())
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+        <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100 mb-4">This Week's Habits</h3>
+        <div class="space-y-3">
+            @foreach($habitProgress as $habit)
+                @php $pct = $habit['target'] > 0 ? min(100, round($habit['done'] / $habit['target'] * 100)) : 0; @endphp
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <span class="font-medium text-gray-700 dark:text-gray-300">{{ $habit['icon'] ?? '🏃' }} {{ $habit['name'] }}</span>
+                        <span class="font-bold {{ $habit['done'] >= $habit['target'] ? 'text-primary' : 'text-gray-500 dark:text-gray-400' }}">{{ $habit['done'] }}/{{ $habit['target'] }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2">
+                        <div class="bg-primary h-2 rounded-full transition-all" style="width: {{ $pct }}%"></div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
+    {{-- ===== Trend Charts ===== --}}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+        <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100 mb-4">Trends</h3>
+
+        @if(count($charts['weight']['data']) > 1)
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Weight (last 30 days)</p>
+            <div class="mb-5"><canvas id="weightChart" height="140"></canvas></div>
+        @endif
+
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Active Minutes (last 7 days)</p>
+        <div class="mb-5"><canvas id="exerciseChart" height="140"></canvas></div>
+
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Water — glasses (last 7 days)</p>
+        <div><canvas id="waterChart" height="140"></canvas></div>
+    </div>
+
     <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
         <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100 mb-4">{{ $startOfMonth->format('F Y') }} History</h3>
         
@@ -99,4 +158,69 @@
     </div>
 
 </div>
+
+{{-- L2 fix: pinned to exact version with SRI integrity hash --}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"
+        integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+        crossorigin="anonymous"></script>
+<script nonce="{{ $cspNonce }}">
+    (function () {
+        const charts = @json($charts);
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+        const tickColor = isDark ? '#9ca3af' : '#6b7280';
+        const primary = '#10b981';
+
+        const baseOptions = (yLabel) => ({
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } },
+                y: { beginAtZero: yLabel !== 'weight', grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } }
+            }
+        });
+
+        const weightEl = document.getElementById('weightChart');
+        if (weightEl && charts.weight.data.length > 1) {
+            new Chart(weightEl, {
+                type: 'line',
+                data: {
+                    labels: charts.weight.labels,
+                    datasets: [{
+                        data: charts.weight.data,
+                        borderColor: primary,
+                        backgroundColor: 'rgba(16,185,129,0.12)',
+                        fill: true, tension: 0.3, pointRadius: 3, borderWidth: 2
+                    }]
+                },
+                options: baseOptions('weight')
+            });
+        }
+
+        const exEl = document.getElementById('exerciseChart');
+        if (exEl) {
+            new Chart(exEl, {
+                type: 'bar',
+                data: {
+                    labels: charts.exercise.labels,
+                    datasets: [{ data: charts.exercise.data, backgroundColor: '#f97316', borderRadius: 6 }]
+                },
+                options: baseOptions('exercise')
+            });
+        }
+
+        const waterEl = document.getElementById('waterChart');
+        if (waterEl) {
+            new Chart(waterEl, {
+                type: 'bar',
+                data: {
+                    labels: charts.water.labels,
+                    datasets: [{ data: charts.water.data, backgroundColor: '#3b82f6', borderRadius: 6 }]
+                },
+                options: baseOptions('water')
+            });
+        }
+    })();
+</script>
 @endsection

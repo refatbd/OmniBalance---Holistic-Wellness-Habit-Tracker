@@ -65,4 +65,37 @@ return [
     'good' => 'ভালো',
     'okay' => 'মোটামুটি',
     'bad' => 'খারাপ',
+
+    // Goals, Journal & Insights
+    'goals' => 'লক্ষ্য',
+    'goals_targets' => 'লক্ষ্য ও টার্গেট',
+    'journal' => 'জার্নাল',
+    'insights' => 'বিশ্লেষণ',
+    'todays_goals' => 'আজকের লক্ষ্য',
+    'sleep_details' => 'ঘুমের বিবরণ',
+
+    // 5-Slot Meal & Snack Tracker
+    'daily_meals' => 'প্রতিদিনের খাবার ও নাস্তা',
+    'saved_foods' => 'সেভ করা খাবার',
+    'saved_foods_sub' => 'নিয়মিত খাবার ও নাস্তার তালিকা',
+    'slot_breakfast' => 'সকাল',
+    'slot_mid_morning' => '১১–১২টা',
+    'slot_lunch' => 'দুপুর',
+    'slot_evening_snack' => 'সন্ধ্যা',
+    'slot_dinner' => 'রাত',
+    'quick_food_placeholder' => 'কুইক অ্যাড (যেমন: সিঙ্গারা, বিরিয়ানি)',
+    'portion_placeholder' => 'পরিমাণ (ঐচ্ছিক)',
+    'calories_placeholder' => 'kcal (ঐচ্ছিক)',
+    'save_for_later' => 'নিয়মিত খাবারে সেভ রাখুন',
+    'all_today' => 'সারাদিনের সব',
+    'no_meals_slot' => 'এই বেলায় এখনো কোনো খাবার যোগ করা হয়নি।',
+    'food_added' => 'খাবারটি সেভড তালিকায় যুক্ত হয়েছে!',
+    'food_updated' => 'সেভড খাবার আপডেট হয়েছে!',
+    'food_removed' => 'সেভড খাবার মুছে ফেলা হয়েছে!',
+
+    // OneID & Security
+    'disposable_email_blocked' => 'অস্থায়ী বা ডিসপোজেবল ইমেইল ঠিকানা গ্রহণযোগ্য নয়। অনুগ্রহ করে স্থায়ী ইমেইল ব্যবহার করুন।',
+    'link_mobile_title' => 'আপনার মোবাইল নম্বর যুক্ত করুন',
+    'link_mobile_subtitle' => 'অ্যাকাউন্ট সুরক্ষা ও সতর্কবার্তার জন্য ড্যাশবোর্ডে প্রবেশের আগে একটি সক্রিয় মোবাইল নম্বর প্রয়োজন।',
+    'verify_and_continue' => 'সংরক্ষণ করে ড্যাশবোর্ডে যান',
 ];

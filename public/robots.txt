@@ -1,0 +1,12 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /install/
+Disallow: /profile/
+Disallow: /analytics/
+Disallow: /goals/
+Disallow: /journal/
+Disallow: /activities/
+Disallow: /items/
+Disallow: /dashboard/
+Disallow: /email/
+Allow: /

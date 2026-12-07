@@ -31,6 +31,8 @@ class ItemController extends Controller
             'fats' => 'nullable|numeric|min:0',
             // --- NEW: Added validation for low stock threshold ---
             'low_stock_threshold' => 'required|integer|min:0',
+            // --- NEW: Optional daily reminder time (medication/supplement) ---
+            'reminder_time' => 'nullable|date_format:H:i',
         ]);
 
         Auth::user()->items()->create($validated);
@@ -56,6 +58,8 @@ class ItemController extends Controller
             'fats' => 'nullable|numeric|min:0',
             // --- NEW: Added validation for low stock threshold ---
             'low_stock_threshold' => 'required|integer|min:0',
+            // --- NEW: Optional daily reminder time (medication/supplement) ---
+            'reminder_time' => 'nullable|date_format:H:i',
         ]);
 
         $item->update($validated);

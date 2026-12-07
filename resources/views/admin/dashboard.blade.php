@@ -34,6 +34,35 @@
         </div>
     </div>
     
+    <div class="mb-6">
+        @include('admin.partials.scheduler-health-card', ['schedulerHealth' => $schedulerHealth, 'showThresholdForm' => false])
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+        <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-3">Operational & Security Consoles</h3>
+        <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+            <a href="{{ route('admin.audit-logs') }}" class="rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3 hover:border-primary text-gray-800 dark:text-gray-200">
+                🔍 Security Audit Logs
+            </a>
+            <a href="{{ route('admin.queues') }}" class="rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3 hover:border-primary text-gray-800 dark:text-gray-200">
+                ⚙️ Queues & Failed Jobs
+            </a>
+            <a href="{{ route('admin.backups') }}" class="rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3 hover:border-primary text-gray-800 dark:text-gray-200">
+                💾 Database Backups
+            </a>
+            <a href="{{ route('admin.sessions') }}" class="rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3 hover:border-primary text-gray-800 dark:text-gray-200">
+                🔑 Sessions & PWA Tokens
+            </a>
+            <a href="{{ route('admin.cache-bypass') }}" class="col-span-2 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3 hover:border-primary flex items-center justify-between text-gray-800 dark:text-gray-200">
+                <span>🛡️ Proxy / CDN Cache Bypass Rules</span>
+                @php $cbOn = \App\Support\CacheBypassSettings::get()['enabled'] ?? true; @endphp
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase {{ $cbOn ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }}">
+                    {{ $cbOn ? 'Active' : 'Disabled' }}
+                </span>
+            </a>
+        </div>
+    </div>
+
     <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
         <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-3">System Information</h3>
         <ul class="space-y-3 text-sm">

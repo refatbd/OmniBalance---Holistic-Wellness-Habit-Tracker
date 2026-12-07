@@ -12,7 +12,7 @@ class WaterLog extends Model
     protected $fillable = ['user_id', 'date', 'glasses'];
 
     protected $casts = [
-        'date' => 'date'
+        'date' => 'date:Y-m-d'
     ];
 
     public function user()

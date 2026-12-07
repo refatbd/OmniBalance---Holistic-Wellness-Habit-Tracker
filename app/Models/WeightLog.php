@@ -12,7 +12,7 @@ class WeightLog extends Model
     protected $fillable = ['user_id', 'date', 'weight'];
 
     protected $casts = [
-        'date' => 'date',
+        'date' => 'date:Y-m-d',
         'weight' => 'decimal:2'
     ];
 

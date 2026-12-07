@@ -50,6 +50,43 @@
         </tbody>
     </table>
 
+    <div class="section-title">Meals &amp; Snacks</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Meal Slot</th>
+                <th>Food</th>
+                <th>Portion</th>
+                <th>Calories</th>
+            </tr>
+        </thead>
+        <tbody>
+            @php
+                $pdfSlotLabels = [
+                    'breakfast'     => 'Breakfast',
+                    'mid_morning'   => '11-12 Snack',
+                    'lunch'         => 'Lunch',
+                    'evening_snack' => 'Evening Snack',
+                    'dinner'        => 'Dinner',
+                ];
+            @endphp
+            @forelse($mealLogs ?? [] as $meal)
+            <tr>
+                <td>{{ $meal->date ? $meal->date->format('M d, Y') : '-' }}</td>
+                <td>{{ $pdfSlotLabels[$meal->meal_slot] ?? ucwords(str_replace('_', ' ', $meal->meal_slot)) }}</td>
+                <td>{{ $meal->food_name }}</td>
+                <td>{{ $meal->portion ?? '-' }}</td>
+                <td>{{ $meal->calories !== null ? round($meal->calories) : '-' }}</td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="5" style="text-align: center;">No meals logged this month.</td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
+
     <div class="section-title">Body Weight Tracking</div>
     <table>
         <thead>

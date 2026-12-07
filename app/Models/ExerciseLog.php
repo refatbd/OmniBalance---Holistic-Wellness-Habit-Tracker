@@ -14,7 +14,7 @@ class ExerciseLog extends Model
     ];
 
     protected $casts = [
-        'date' => 'date'
+        'date' => 'date:Y-m-d'
     ];
 
     public function user()

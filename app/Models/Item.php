@@ -10,7 +10,6 @@ class Item extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 
         'icon', 
         'name', 
         'category', // Added for item categorization
@@ -25,12 +24,15 @@ class Item extends Model
         'is_active', // Added for enable/disable toggle
         'low_stock_threshold', // Added for low stock alert feature
         'last_low_stock_alert_at', // Added to track alert frequency
+        'reminder_time', // Local time to remind the user to take this item
+        'last_reminder_at', // Tracks the last "take your X" reminder (rate-limiting)
     ];
 
     // Cast columns automatically
     protected $casts = [
         'is_active' => 'boolean',
         'last_low_stock_alert_at' => 'datetime',
+        'last_reminder_at' => 'datetime',
     ];
 
     public function user()

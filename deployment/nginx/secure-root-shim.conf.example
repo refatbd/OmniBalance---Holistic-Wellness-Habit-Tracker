@@ -1,0 +1,34 @@
+# Nginx server block — Mode C (Separate public_html sibling of /home/account/omnibalance_private)
+server {
+    listen 80;
+    server_name example.com;
+
+    root /home/account/public_html;
+    index index.php;
+    charset utf-8;
+    server_tokens off;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+
+    # Only allow index.php execution inside public_html
+    location = /index.php {
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+        fastcgi_hide_header X-Powered-By;
+    }
+
+    location ~ \.php$ {
+        return 404;
+    }
+}

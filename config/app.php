@@ -77,10 +77,12 @@ return [
     |--------------------------------------------------------------------------
     | Cron Secret Token
     |--------------------------------------------------------------------------
-    | Used to protect the /cron/run web endpoint. Set CRON_SECRET in .env.
-    | Leave empty to fully disable the web cron route.
+    | Used to protect the PHP-FPM-safe /cron/run bridge. New generated commands
+    | send it in an Authorization: Bearer header. Leave empty to disable it.
     |--------------------------------------------------------------------------
     */
     'cron_secret' => env('CRON_SECRET', ''),
+
+    'deployment_mode' => env('DEPLOYMENT_MODE', ''),
 
 ];

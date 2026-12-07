@@ -18,3 +18,32 @@
 body {
     -webkit-tap-highlight-color: transparent; /* Removes blue tap highlight on mobile */
 }
+
+/* Dark-mode compatibility patch for browser ZIP updates.
+   Keeps newly-added Tailwind opacity utilities readable even when the compiled
+   Vite CSS bundle was generated before these admin pages existed. */
+html.dark .dark\:bg-gray-900\/20 { background-color: rgb(17 24 39 / 0.20) !important; }
+html.dark .dark\:bg-gray-900\/30 { background-color: rgb(17 24 39 / 0.30) !important; }
+html.dark .dark\:bg-gray-900\/40 { background-color: rgb(17 24 39 / 0.40) !important; }
+html.dark .dark\:bg-emerald-900\/10 { background-color: rgb(6 78 59 / 0.10) !important; }
+html.dark .dark\:bg-sky-900\/20 { background-color: rgb(12 74 110 / 0.20) !important; }
+html.dark .dark\:bg-primary { background-color: #10b981 !important; }
+html.dark .dark\:border-amber-700 { border-color: #b45309 !important; }
+html.dark .dark\:border-sky-700 { border-color: #0369a1 !important; }
+html.dark .dark\:text-blue-200 { color: #bfdbfe !important; }
+html.dark .dark\:text-sky-300 { color: #7dd3fc !important; }
+html.dark textarea,
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html.dark select {
+    color: #f8fafc;
+    background-color: rgb(17 24 39 / 0.55);
+    border-color: #4b5563;
+}
+html.dark textarea::placeholder,
+html.dark input::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+html.dark code {
+    color: #cbd5e1;
+}

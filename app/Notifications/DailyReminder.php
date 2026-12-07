@@ -1,13 +1,20 @@
 <?php
 
-namespace App\Notifications; 
+namespace App\Notifications;
 
-use NotificationChannels\WebPush\WebPushMessage;
-use NotificationChannels\WebPush\WebPushChannel;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use NotificationChannels\WebPush\WebPushChannel;
+use NotificationChannels\WebPush\WebPushMessage;
 
-class DailyReminder extends Notification
+class DailyReminder extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+    public int $tries = 3;
+    public int $timeout = 45;
+
     public function via($notifiable)
     {
         return [WebPushChannel::class];

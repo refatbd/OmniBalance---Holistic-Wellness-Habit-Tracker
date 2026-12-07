@@ -14,7 +14,7 @@ class PrayerLog extends Model
     ];
 
     protected $casts = [
-        'date' => 'date',
+        'date' => 'date:Y-m-d',
         'fajr' => 'boolean',
         'dhuhr' => 'boolean',
         'asr' => 'boolean',

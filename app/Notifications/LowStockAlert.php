@@ -3,34 +3,34 @@
 namespace App\Notifications;
 
 use App\Models\Item;
-use NotificationChannels\WebPush\WebPushMessage;
-use NotificationChannels\WebPush\WebPushChannel;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Queue\SerializesModels;
+use NotificationChannels\WebPush\WebPushChannel;
+use NotificationChannels\WebPush\WebPushMessage;
 
-class LowStockAlert extends Notification
+class LowStockAlert extends Notification implements ShouldQueue
 {
+    use Queueable;
+    use SerializesModels;
+
+    public int $tries = 3;
+    public int $timeout = 45;
+    public bool $deleteWhenMissingModels = true;
+
     public $item;
 
-    /**
-     * Create a new notification instance.
-     * We pass the Item model so we can display its name and stock in the alert.
-     */
     public function __construct(Item $item)
     {
         $this->item = $item;
     }
 
-    /**
-     * Get the notification's delivery channels.
-     */
     public function via($notifiable)
     {
         return [WebPushChannel::class];
     }
 
-    /**
-     * Get the web push representation of the notification.
-     */
     public function toWebPush($notifiable, $notification)
     {
         return (new WebPushMessage)
